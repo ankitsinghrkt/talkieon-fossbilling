@@ -1,0 +1,13 @@
+{
+  "id": "talkieon",
+  "type": "mod",
+  "name": "Talkieon Live Chat",
+  "description": "Live chat and AI support for your client area. The AI recognises signed-in clients and can look up their services and invoices.",
+  "icon_url": "icon.svg",
+  "homepage_url": "https://talkieon.com/fossbilling",
+  "author": "Talkieon",
+  "author_url": "https://talkieon.com",
+  "license": "Apache-2.0",
+  "version": "1.0.0",
+  "minimum_fossbilling_version": "0.8.0"
+}

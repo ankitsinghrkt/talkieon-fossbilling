@@ -1,0 +1,8 @@
+{# Talkieon Live Chat: the chat widget, at the end of every client area page.
+   The values come from Service::widgetData(), already made safe for a script tag. #}
+{% set talkieon = guest.talkieon_widget() %}
+{% if talkieon %}
+{% if talkieon.forget %}<script>{{ talkieon.forget|raw }}</script>
+{% endif %}<script>window.TalkieonChatConfig = {{ talkieon.config|raw }};</script>
+<script src="{{ talkieon.script }}" defer></script>
+{% endif %}

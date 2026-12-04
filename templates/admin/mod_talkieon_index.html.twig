@@ -1,0 +1,122 @@
+{% extends request.ajax ? 'layout_blank.html.twig' : 'layout_default.html.twig' %}
+
+{% block meta_title %}Talkieon Live Chat{% endblock %}
+
+{% set active_menu = 'extensions' %}
+
+{% block breadcrumbs %}
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item">
+            <a href="{{ '/'|url }}">
+                <svg class="icon">
+                    <use href="#home" />
+                </svg>
+            </a>
+        </li>
+        <li class="breadcrumb-item">
+            <a href="{{ 'extension'|url }}">{{ 'Extensions'|trans }}</a>
+        </li>
+        <li class="breadcrumb-item active" aria-current="page">Talkieon Live Chat</li>
+    </ol>
+{% endblock %}
+
+{% block content %}
+    {% set s = talkieon.settings %}
+    {% set start = 'talkieon/start'|url ~ '?CSRFToken=' ~ CSRFToken|url_encode %}
+    {% set dashboard = '<a href="' ~ talkieon.dashboard_url ~ '" target="_blank" rel="noopener noreferrer">Talkieon dashboard</a>' %}
+
+    {% if talkieon.result == 'connected' %}
+        <div class="alert alert-success" role="status">Connected. The chat now shows on every client area page. Next, teach the AI about your business in your {{ dashboard|raw }}.</div>
+    {% elseif talkieon.result == 'expired' %}
+        <div class="alert alert-danger" role="status">That connect link has expired, so nothing was changed. Start again from this page.</div>
+    {% elseif talkieon.result == 'saved' %}
+        <div class="alert alert-success" role="status">Settings saved.</div>
+    {% endif %}
+
+    <div class="card mb-3" id="talkieon-connect">
+        <div class="card-header">
+            <div>
+                <h3 class="card-title">{{ s.workspace_id ? 'Talkieon Live Chat' : 'Connect your Talkieon account' }}</h3>
+                <p class="card-subtitle">Live chat and AI support for your client area.</p>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if not s.workspace_id %}
+                {% if talkieon.may_manage %}
+                    <p>Show the chat in your client area in a few clicks. Talkieon has a free plan, no card needed.</p>
+                    <p>
+                        <a class="btn btn-primary" id="talkieon-create" href="{{ start }}&amp;new=1">Create a free account</a>
+                        <a class="btn btn-outline-secondary" id="talkieon-have" href="{{ start }}">I have an account</a>
+                    </p>
+                    <p class="text-secondary">Or paste your Workspace ID below and save.</p>
+                {% else %}
+                    <p>Staff who may manage the Talkieon Live Chat settings can connect it here, or paste the Workspace ID below.</p>
+                {% endif %}
+            {% endif %}
+
+            {% for label, row in talkieon.status %}
+                <div class="alert alert-{{ row[0] }} talkieon-status" role="status">{{ label }}: {{ row[1]|raw }}</div>
+            {% endfor %}
+
+            {% if s.workspace_id and talkieon.may_manage %}
+                <p class="mb-0">Using another Talkieon workspace or website? <a id="talkieon-again" href="{{ start }}">Connect again</a></p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">Settings</h3>
+        </div>
+        <form method="post" action="{{ 'talkieon/save_settings'|api_url }}" id="talkieon-settings" {{ fb_api_form({reload: true}) }}>
+            <div class="card-body">
+                <div class="mb-3">
+                    <label class="form-label" for="talkieon-workspace-id">Workspace ID</label>
+                    <input class="form-control" type="text" id="talkieon-workspace-id" name="workspace_id" value="{{ s.workspace_id }}" maxlength="2000" autocomplete="off">
+                    <div class="form-hint">Filled in for you when you connect with the buttons above. To add it by hand: in your {{ dashboard|raw }}, open Install widget and copy the Workspace ID. You can also paste the whole install snippet here. The IDs are picked out of it when you save.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="talkieon-website-id">Website ID (optional)</label>
+                    <input class="form-control" type="text" id="talkieon-website-id" name="website_id" value="{{ s.website_id }}" maxlength="100" autocomplete="off">
+                    <div class="form-hint">Only needed when one Talkieon account runs chat on several websites. Leave empty for your main website.</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-check form-switch">
+                        <input class="form-check-input" type="checkbox" id="talkieon-show-chat" name="show_chat" value="1" {% if s.show_chat %}checked{% endif %}>
+                        <span class="form-check-label">Show the chat widget on every client area page</span>
+                    </label>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="talkieon-identity-secret">Identity secret (optional)</label>
+                    <input class="form-control" type="password" id="talkieon-identity-secret" name="identity_secret" value="" maxlength="200" autocomplete="new-password" placeholder="{{ s.secret_saved ? 'Saved. Leave empty to keep it.' : '' }}">
+                    <div class="form-hint">Lets the AI recognise signed-in clients, so it can look up their services and invoices without asking them to prove who they are. Create it in your {{ dashboard|raw }} under Settings, AI actions, Customer identity verification. It is only used on your server.</div>
+                    {% if s.secret_saved %}
+                        <label class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" id="talkieon-remove-secret" name="remove_identity_secret" value="1">
+                            <span class="form-check-label">Remove the saved identity secret</span>
+                        </label>
+                    {% endif %}
+                </div>
+                <details class="mb-1">
+                    <summary class="mb-2">Advanced</summary>
+                    <div class="mb-3">
+                        <label class="form-label" for="talkieon-api-base-url">API URL</label>
+                        <input class="form-control" type="text" id="talkieon-api-base-url" name="api_base_url" value="{{ s.api_base_url }}" maxlength="255" autocomplete="off">
+                        <div class="form-hint">Leave empty unless Talkieon support asks you to change it.</div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="talkieon-script-url">Widget script URL</label>
+                        <input class="form-control" type="text" id="talkieon-script-url" name="script_url" value="{{ s.script_url }}" maxlength="255" autocomplete="off">
+                        <div class="form-hint">Leave empty unless Talkieon support asks you to change it.</div>
+                    </div>
+                </details>
+            </div>
+            <div class="card-footer d-flex align-items-center">
+                <span class="text-secondary">Version {{ talkieon.version }}</span>
+                {% if talkieon.may_manage %}
+                    <button type="submit" class="btn btn-primary ms-auto" id="talkieon-save">Save settings</button>
+                {% endif %}
+            </div>
+        </form>
+    </div>
+{% endblock %}
