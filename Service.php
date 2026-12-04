@@ -21,7 +21,7 @@ use FOSSBilling\Interfaces\WidgetProviderInterface;
 class Service implements InjectionAwareInterface, WidgetProviderInterface
 {
     /** Must match manifest.json and the newest entry in README.md. */
-    public const VERSION = '1.0.0';
+    public const VERSION = '1.0.1';
 
     public const DEFAULT_API = 'https://api.talkieon.com';
     public const DEFAULT_SCRIPT = 'https://cdn.talkieon.com/widget.js';

@@ -2,8 +2,9 @@
 
 Live chat and AI support for your FOSSBilling client area. Install the
 extension, click Connect, and the chat is on every client area page. Add an
-identity secret and the AI recognises signed-in clients, so it can look up their
-services and invoices without asking them to prove who they are.
+identity secret and the AI recognises signed-in clients. With AI actions, on
+the Scale and Enterprise plans, it can also look up their services, invoices
+and tickets without asking them to prove who they are.
 
 Talkieon has a free plan, no card needed. Chats arrive in your Talkieon inbox
 next to WhatsApp, Instagram, Messenger and email, and you can reply from the
@@ -54,7 +55,8 @@ While you are signed in to the admin area, your own client area visits are not
 verified, so to try it, sign in as a client in a private window.
 
 To let the AI look up services, invoices and tickets, connect FOSSBilling under
-AI actions in your Talkieon dashboard. See https://talkieon.com/fossbilling.
+AI actions in your Talkieon dashboard. AI actions are on the Scale and
+Enterprise plans. See https://talkieon.com/fossbilling.
 
 ## Settings
 
